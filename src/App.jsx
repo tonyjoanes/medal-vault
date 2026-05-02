@@ -7,13 +7,14 @@ import MedalDetail from './components/MedalDetail.jsx'
 import StravaPanel from './components/StravaPanel.jsx'
 
 export default function App() {
-  const { medals, addMedal, updateMedal, deleteMedal } = useMedals()
+  const { medals, loading, error: dbError, addMedal, updateMedal, deleteMedal } = useMedals()
 
   const [showForm, setShowForm] = useState(false)
   const [editingMedal, setEditingMedal] = useState(null)
   const [selectedMedal, setSelectedMedal] = useState(null)
   const [showStravaPanel, setShowStravaPanel] = useState(false)
   const [prefilledData, setPrefilledData] = useState(null)
+  const [saveError, setSaveError] = useState(null)
 
   function handleAddClick() {
     setEditingMedal(null)
@@ -28,20 +29,30 @@ export default function App() {
     setShowForm(true)
   }
 
-  function handleDeleteMedal(id) {
-    deleteMedal(id)
-    setSelectedMedal(null)
+  async function handleDeleteMedal(id) {
+    try {
+      await deleteMedal(id)
+      setSelectedMedal(null)
+    } catch (err) {
+      setSaveError(err.message)
+    }
   }
 
-  function handleSaveMedal(medal) {
-    if (editingMedal) {
-      updateMedal(medal)
-    } else {
-      addMedal(medal)
+  async function handleSaveMedal(medal) {
+    setSaveError(null)
+    try {
+      if (editingMedal) {
+        await updateMedal(medal)
+      } else {
+        await addMedal(medal)
+      }
+      setShowForm(false)
+      setEditingMedal(null)
+      setPrefilledData(null)
+    } catch (err) {
+      setSaveError(err.message)
+      throw err
     }
-    setShowForm(false)
-    setEditingMedal(null)
-    setPrefilledData(null)
   }
 
   function handleCloseForm() {
@@ -145,12 +156,46 @@ export default function App() {
         </div>
       </nav>
 
+      {/* Error toast */}
+      {(saveError || dbError) && (
+        <div
+          style={{
+            position: 'fixed',
+            bottom: 24,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 400,
+            background: '#EF4444',
+            color: '#fff',
+            borderRadius: 10,
+            padding: '12px 20px',
+            fontSize: 14,
+            fontWeight: 500,
+            fontFamily: 'DM Sans, sans-serif',
+            boxShadow: '0 8px 24px rgba(0,0,0,0.4)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 10,
+            maxWidth: 480,
+          }}
+        >
+          <span style={{ flex: 1 }}>{saveError || dbError}</span>
+          <button
+            onClick={() => setSaveError(null)}
+            style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', fontSize: 18, lineHeight: 1, padding: 0 }}
+          >
+            ×
+          </button>
+        </div>
+      )}
+
       {/* Stats bar */}
       <StatsBar medals={medals} />
 
       {/* Medal grid */}
       <MedalGrid
         medals={medals}
+        loading={loading}
         onCardClick={handleCardClick}
         onAddClick={handleAddClick}
       />

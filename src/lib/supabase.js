@@ -1,7 +1,7 @@
-// Phase 2: Replace with real Supabase client
-// import { createClient } from '@supabase/supabase-js'
-// export const supabase = createClient(
-//   import.meta.env.VITE_SUPABASE_URL,
-//   import.meta.env.VITE_SUPABASE_ANON_KEY
-// )
-export const supabase = null
+import { createClient } from '@supabase/supabase-js'
+
+const url = import.meta.env.VITE_SUPABASE_URL
+const key = import.meta.env.VITE_SUPABASE_ANON_KEY
+
+export const isConfigured = Boolean(url && key)
+export const supabase = isConfigured ? createClient(url, key) : null

@@ -13,7 +13,7 @@ function MedalEmptySVG() {
   )
 }
 
-export default function MedalGrid({ medals, onCardClick, onAddClick }) {
+export default function MedalGrid({ medals, loading, onCardClick, onAddClick }) {
   const [searchQuery, setSearchQuery] = useState('')
   const [activeCategory, setActiveCategory] = useState('All')
 
@@ -102,8 +102,27 @@ export default function MedalGrid({ medals, onCardClick, onAddClick }) {
         </div>
       </div>
 
+      {/* Loading skeleton */}
+      {loading && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 16 }}>
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <div
+              key={i}
+              style={{
+                height: 220,
+                background: 'rgba(255,255,255,0.04)',
+                borderRadius: 16,
+                border: '1px solid rgba(255,255,255,0.06)',
+                animation: 'skeletonPulse 1.4s ease-in-out infinite',
+              }}
+            />
+          ))}
+          <style>{`@keyframes skeletonPulse { 0%,100%{opacity:.4} 50%{opacity:.7} }`}</style>
+        </div>
+      )}
+
       {/* Empty states */}
-      {medals.length === 0 ? (
+      {!loading && medals.length === 0 ? (
         <div
           style={{
             display: 'flex',
@@ -141,7 +160,7 @@ export default function MedalGrid({ medals, onCardClick, onAddClick }) {
             </button>
           </div>
         </div>
-      ) : filtered.length === 0 ? (
+      ) : !loading && filtered.length === 0 ? (
         <div
           style={{
             display: 'flex',
@@ -156,7 +175,7 @@ export default function MedalGrid({ medals, onCardClick, onAddClick }) {
           <div style={{ fontSize: 40, marginBottom: 12 }}>🔍</div>
           No medals match your search.
         </div>
-      ) : (
+      ) : !loading ? (
         <div
           style={{
             display: 'grid',
@@ -168,7 +187,7 @@ export default function MedalGrid({ medals, onCardClick, onAddClick }) {
             <MedalCard key={medal.id} medal={medal} onClick={() => onCardClick(medal)} />
           ))}
         </div>
-      )}
+      ) : null}
     </div>
   )
 }

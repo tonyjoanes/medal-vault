@@ -125,6 +125,7 @@ export default function MedalForm({ editingMedal, prefilledData, onSave, onClose
   })
 
   const fileInputRef = useRef(null)
+  const [saving, setSaving] = useState(false)
   const isValid = form.race_name.trim() !== '' && form.race_date.trim() !== ''
 
   useEffect(() => {
@@ -149,15 +150,22 @@ export default function MedalForm({ editingMedal, prefilledData, onSave, onClose
     reader.readAsDataURL(file)
   }
 
-  function handleSave() {
-    if (!isValid) return
+  async function handleSave() {
+    if (!isValid || saving) return
+    setSaving(true)
     const medal = {
       ...form,
       elevation_gain_m: form.elevation_gain_m !== '' ? Number(form.elevation_gain_m) : null,
       id: editingMedal ? editingMedal.id : crypto.randomUUID(),
       created_at: editingMedal ? editingMedal.created_at : new Date().toISOString(),
     }
-    onSave(medal)
+    try {
+      await onSave(medal)
+    } catch {
+      // error displayed by App via toast
+    } finally {
+      setSaving(false)
+    }
   }
 
   const badge = distanceBadgeColors[form.distance] || distanceBadgeColors['Other']
@@ -496,21 +504,22 @@ export default function MedalForm({ editingMedal, prefilledData, onSave, onClose
           </button>
           <button
             onClick={handleSave}
-            disabled={!isValid}
+            disabled={!isValid || saving}
             style={{
-              background: isValid ? '#FFD700' : 'rgba(255,215,0,0.3)',
+              background: isValid && !saving ? '#FFD700' : 'rgba(255,215,0,0.3)',
               border: 'none',
-              color: isValid ? '#000' : 'rgba(0,0,0,0.4)',
+              color: isValid && !saving ? '#000' : 'rgba(0,0,0,0.4)',
               borderRadius: 10,
               padding: '10px 28px',
               fontSize: 14,
               fontWeight: 700,
-              cursor: isValid ? 'pointer' : 'not-allowed',
+              cursor: isValid && !saving ? 'pointer' : 'not-allowed',
               fontFamily: 'DM Sans, sans-serif',
               transition: 'all 0.15s',
+              minWidth: 120,
             }}
           >
-            {editingMedal ? 'Save Changes' : 'Add Medal'}
+            {saving ? 'Saving…' : editingMedal ? 'Save Changes' : 'Add Medal'}
           </button>
         </div>
       </div>
