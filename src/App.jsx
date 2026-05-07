@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useMedals } from './hooks/useMedals.js'
 import StatsBar from './components/StatsBar.jsx'
 import MedalGrid from './components/MedalGrid.jsx'
@@ -8,6 +8,29 @@ import StravaPanel from './components/StravaPanel.jsx'
 
 export default function App() {
   const { medals, loading, error: dbError, addMedal, updateMedal, deleteMedal } = useMedals()
+
+  useEffect(() => {
+    if (window.location.pathname === '/strava-callback') {
+      const code = new URLSearchParams(window.location.search).get('code')
+      if (code) {
+        fetch('/api/strava-token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code }),
+        })
+          .then((r) => r.json())
+          .then((data) => {
+            if (data.access_token) {
+              localStorage.setItem('strava_token', data.access_token)
+            }
+            window.history.replaceState({}, '', '/')
+          })
+          .catch(() => {
+            window.history.replaceState({}, '', '/')
+          })
+      }
+    }
+  }, [])
 
   const [showForm, setShowForm] = useState(false)
   const [editingMedal, setEditingMedal] = useState(null)

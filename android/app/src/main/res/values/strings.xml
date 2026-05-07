@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Medal Vault</string>
+    <string name="title_activity_main">Medal Vault</string>
+    <string name="package_name">com.medalvault.app</string>
+    <string name="custom_url_scheme">com.medalvault.app</string>
+</resources>

@@ -42,9 +42,9 @@ export function formatDistanceKm(metres) {
 /**
  * Build the Strava OAuth authorization URL.
  * @param {string} clientId
+ * @param {string} redirectUri
  * @returns {string}
  */
-export function buildStravaAuthUrl(clientId) {
-  const redirectUri = `${window.location.origin}/strava-callback`
+export function buildStravaAuthUrl(clientId, redirectUri) {
   return `https://www.strava.com/oauth/authorize?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=activity:read_all`
 }

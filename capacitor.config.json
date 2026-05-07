@@ -1,0 +1,8 @@
+{
+  "appId": "com.medalvault.app",
+  "appName": "Medal Vault",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

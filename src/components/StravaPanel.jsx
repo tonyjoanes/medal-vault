@@ -1,4 +1,7 @@
 import React, { useEffect, useState } from 'react'
+import { Capacitor } from '@capacitor/core'
+import { Browser } from '@capacitor/browser'
+import { App as CapApp } from '@capacitor/app'
 import { useStrava } from '../hooks/useStrava.js'
 import { deriveDistance, formatMovingTime, formatDistanceKm, buildStravaAuthUrl } from '../lib/strava.js'
 
@@ -34,13 +37,51 @@ export default function StravaPanel({ onImport, onClose }) {
     setTokenInput('')
   }
 
-  function handleOAuth() {
+  async function exchangeCode(code) {
+    const base = import.meta.env.VITE_API_BASE_URL || ''
+    try {
+      const res = await fetch(`${base}/api/strava-token`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code }),
+      })
+      const data = await res.json()
+      if (data.access_token) {
+        setToken(data.access_token)
+        fetchActivities(data.access_token)
+      }
+    } catch (err) {
+      // error surfaced via existing Strava error state
+    }
+  }
+
+  async function handleOAuth() {
     const clientId = import.meta.env.VITE_STRAVA_CLIENT_ID
     if (!clientId) {
       alert('VITE_STRAVA_CLIENT_ID is not configured. Add it to .env.local.')
       return
     }
-    window.location.href = buildStravaAuthUrl(clientId)
+
+    const isNative = Capacitor.isNativePlatform()
+    const redirectUri = isNative
+      ? 'medalvault://strava-callback'
+      : `${window.location.origin}/strava-callback`
+
+    const authUrl = buildStravaAuthUrl(clientId, redirectUri)
+
+    if (isNative) {
+      await Browser.open({ url: authUrl })
+      const handle = await CapApp.addListener('appUrlOpen', async (event) => {
+        if (event.url.startsWith('medalvault://strava-callback')) {
+          await handle.remove()
+          await Browser.close()
+          const code = new URL(event.url).searchParams.get('code')
+          if (code) await exchangeCode(code)
+        }
+      })
+    } else {
+      window.location.href = authUrl
+    }
   }
 
   function handleDisconnect() {
